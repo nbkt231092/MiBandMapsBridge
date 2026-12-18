@@ -14,6 +14,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.switchmaterial.SwitchMaterial
@@ -146,8 +147,6 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun isNotificationListenerEnabled(): Boolean {
-        val flat = Settings.Secure.getString(contentResolver, "enabled_notification_listeners") ?: return false
-        val expected = ComponentName(this, MapsNotificationListenerService::class.java).flattenToString()
-        return flat.split(":").any { it.equals(expected, ignoreCase = true) }
+        return NotificationManagerCompat.getEnabledListenerPackages(this).contains(packageName)
     }
 }
