@@ -29,6 +29,10 @@ class BridgePrefs(context: Context) {
         get() = prefs.getBoolean("alert_50m", true)
         set(value) = prefs.edit().putBoolean("alert_50m", value).apply()
 
+    var periodicLocationEnabled: Boolean
+        get() = prefs.getBoolean("periodic_location_10m", true)
+        set(value) = prefs.edit().putBoolean("periodic_location_10m", value).apply()
+
     fun getThresholds(): List<Int> {
         val list = mutableListOf<Int>()
         if (alert500m) list.add(500)

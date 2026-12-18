@@ -76,6 +76,14 @@
                     android:text="Cấp quyền gửi thông báo (Android 13+)" />
 
                 <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnLocationPerm"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="Cấp quyền vị trí (gửi tên đường mỗi 10 phút)" />
+
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnBatteryOpt"
                     style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="match_parent"
@@ -125,6 +133,12 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="Bỏ dấu tiếng Việt (bật nếu đồng hồ bị lỗi font)" />
+
+                <com.google.android.material.switchmaterial.SwitchMaterial
+                    android:id="@+id/swPeriodicLocation"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Gửi vị trí hiện tại + chỉ dẫn tiếp theo mỗi 10 phút" />
 
                 <TextView
                     android:layout_width="match_parent"

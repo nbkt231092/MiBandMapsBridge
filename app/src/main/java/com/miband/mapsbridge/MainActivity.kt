@@ -37,6 +37,19 @@ class MainActivity : AppCompatActivity() {
         refreshPermissionStatus()
     }
 
+    private val requestLocationPermission = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { result ->
+        val granted = result[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
+            result[Manifest.permission.ACCESS_COARSE_LOCATION] == true
+        Toast.makeText(
+            this,
+            if (granted) "Đã cấp quyền vị trí! (Nên chọn 'Luôn cho phép' trong cài đặt nếu khóa màn hình)" else "Chưa cấp quyền vị trí",
+            Toast.LENGTH_LONG
+        ).show()
+        refreshPermissionStatus()
+    }
+
     private val logListener: () -> Unit = {
         runOnUiThread {
             tvLog.text = BandNotificationDispatcher.getLogsText()
@@ -66,6 +79,15 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        findViewById<MaterialButton>(R.id.btnLocationPerm).setOnClickListener {
+            requestLocationPermission.launch(
+                arrayOf(
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION
+                )
+            )
+        }
+
         findViewById<MaterialButton>(R.id.btnBatteryOpt).setOnClickListener {
             val pm = getSystemService(POWER_SERVICE) as PowerManager
             if (!pm.isIgnoringBatteryOptimizations(packageName)) {
@@ -81,6 +103,7 @@ class MainActivity : AppCompatActivity() {
         val swEnabled = findViewById<SwitchMaterial>(R.id.swEnabled)
         val swUseArrows = findViewById<SwitchMaterial>(R.id.swUseArrows)
         val swStripAccents = findViewById<SwitchMaterial>(R.id.swStripAccents)
+        val swPeriodicLocation = findViewById<SwitchMaterial>(R.id.swPeriodicLocation)
         val cb500m = findViewById<CheckBox>(R.id.cb500m)
         val cb200m = findViewById<CheckBox>(R.id.cb200m)
         val cb50m = findViewById<CheckBox>(R.id.cb50m)
@@ -88,6 +111,7 @@ class MainActivity : AppCompatActivity() {
         swEnabled.isChecked = prefs.isEnabled
         swUseArrows.isChecked = prefs.useArrows
         swStripAccents.isChecked = prefs.stripAccents
+        swPeriodicLocation.isChecked = prefs.periodicLocationEnabled
         cb500m.isChecked = prefs.alert500m
         cb200m.isChecked = prefs.alert200m
         cb50m.isChecked = prefs.alert50m
@@ -95,6 +119,7 @@ class MainActivity : AppCompatActivity() {
         swEnabled.setOnCheckedChangeListener { _, isChecked -> prefs.isEnabled = isChecked }
         swUseArrows.setOnCheckedChangeListener { _, isChecked -> prefs.useArrows = isChecked }
         swStripAccents.setOnCheckedChangeListener { _, isChecked -> prefs.stripAccents = isChecked }
+        swPeriodicLocation.setOnCheckedChangeListener { _, isChecked -> prefs.periodicLocationEnabled = isChecked }
         cb500m.setOnCheckedChangeListener { _, isChecked -> prefs.alert500m = isChecked }
         cb200m.setOnCheckedChangeListener { _, isChecked -> prefs.alert200m = isChecked }
         cb50m.setOnCheckedChangeListener { _, isChecked -> prefs.alert50m = isChecked }
@@ -139,11 +164,15 @@ class MainActivity : AppCompatActivity() {
             true
         }
 
+        val locationGranted = LocationHelper.hasLocationPermission(this)
+
         tvListenerStatus.text = buildString {
             append("• Đọc thông báo Google Maps: ")
             append(if (listenerEnabled) "ĐÃ BẬT ✓" else "CHƯA BẬT ✗")
             append("\n• Gửi thông báo sang Mi Fitness: ")
             append(if (postGranted) "ĐÃ CẤP ✓" else "CHƯA CẤP ✗")
+            append("\n• Quyền vị trí (gửi mỗi 10 phút): ")
+            append(if (locationGranted) "ĐÃ CẤP ✓" else "CHƯA CẤP ✗")
         }
     }
 
