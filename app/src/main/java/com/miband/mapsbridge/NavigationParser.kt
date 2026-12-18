@@ -15,11 +15,12 @@ data class NavInstruction(
     val distanceText: String,
     val distanceMeters: Int?,
     val instruction: String,
-    val etaText: String
+    val nextInstruction: String = "",
+    val etaText: String = ""
 ) {
     /** Key đại diện cho ngã rẽ hiện tại (không phụ thuộc khoảng cách đang đếm ngược). */
     val turnKey: String
-        get() = "${directionTag}|${instruction.lowercase(Locale.ROOT).trim()}"
+        get() = "${directionTag}|${instruction.lowercase(Locale.ROOT).trim()}|${nextInstruction.lowercase(Locale.ROOT).trim()}"
 }
 
 object NavigationParser {
@@ -73,6 +74,7 @@ object NavigationParser {
         var distanceText = ""
         var distanceMeters: Int? = null
         var etaText = ""
+        var nextInstruction = ""
         val instructionLines = mutableListOf<String>()
 
         for (line in filtered) {
@@ -85,6 +87,12 @@ object NavigationParser {
 
             if (etaText.isEmpty() && looksLikeEta(line)) {
                 etaText = line
+                continue
+            }
+
+            if (nextInstruction.isEmpty() && looksLikeNextTurn(line)) {
+                val nextDir = detectDirectionTag(line, useArrows)
+                nextInstruction = "$nextDir $line".trim()
                 continue
             }
 
@@ -111,6 +119,7 @@ object NavigationParser {
             distanceText = distanceText,
             distanceMeters = distanceMeters,
             instruction = mainInstruction.ifEmpty { "Tiếp tục đi" },
+            nextInstruction = nextInstruction,
             etaText = etaText
         )
     }
@@ -122,7 +131,12 @@ object NavigationParser {
         val rawTitle = if (titleParts.isEmpty()) "Chỉ đường" else titleParts.joinToString(" ")
 
         val rawBody = buildString {
+            append("1. ")
             append(nav.instruction)
+            if (nav.nextInstruction.isNotEmpty()) {
+                append("\n2. ")
+                append(nav.nextInstruction)
+            }
             if (nav.etaText.isNotEmpty()) {
                 append("\n")
                 append(nav.etaText)
@@ -176,6 +190,14 @@ object NavigationParser {
         val lower = text.lowercase(Locale.ROOT)
         return (lower.contains("phút") || lower.contains("min") || lower.contains("giờ") || lower.contains("hr")) &&
             (lower.contains("·") || lower.contains("•") || lower.contains("đến") || lower.contains("eta") || lower.contains("km"))
+    }
+
+    private fun looksLikeNextTurn(text: String): Boolean {
+        val lower = removeVietnameseAccents(text).lowercase(Locale.ROOT).trim()
+        return lower.startsWith("sau do") ||
+            lower.startsWith("tiep theo") ||
+            lower.startsWith("then ") ||
+            lower.startsWith("after that")
     }
 
     private fun detectDirectionTag(text: String, useArrows: Boolean): String {

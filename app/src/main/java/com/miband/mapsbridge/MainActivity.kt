@@ -105,6 +105,7 @@ class MainActivity : AppCompatActivity() {
                 distanceText = "150 m",
                 distanceMeters = 150,
                 instruction = "Rẽ trái vào đường Nguyễn Trãi",
+                nextInstruction = if (prefs.useArrows) "→ Sau đó rẽ phải vào đường Láng" else "[RE PHAI] Sau do re phai vao duong Lang",
                 etaText = "12 phút · 4,2 km"
             )
             val (title, body) = NavigationParser.formatForBand(sample, prefs.stripAccents)
